@@ -11,7 +11,7 @@ npm install
 npm run dev
 ```
 
-默认地址 `http://localhost:5173`。
+默认地址 `http://localhost:5173/baizhi-english/`（已配置 GitHub Pages 子路径 `base`）。
 
 ```bash
 npm run test:core   # 核心逻辑测试（状态流转、决策阈值、任务判定、旧数据迁移）
