@@ -109,14 +109,35 @@ npm run preview     # 预览生产构建
 - 图片仅在浏览器内压缩后用于本次识别，原图不写入 localStorage；识别的文字与生成课程会保存在本机。
 - 清除站点数据会同时清除学习记录和配置。
 
-## 公网部署（参赛交付）
+## 公网部署（GitHub Pages）
 
-1. `npm run build`，将 `dist/` 部署到任意静态托管（Vercel、Netlify、Cloudflare Pages、Nginx）。
-2. 使用 **HTTPS**：麦克风与摄像头在非安全上下文下不可用（`localhost` 除外）。
-3. SPA 路由需要回退到 `index.html`（例如 Nginx `try_files $uri /index.html`）。
-4. 大模型接口需允许浏览器跨域（CORS），或由你自己的后端代理转发并做限流。
-5. 推荐给评委准备可离线体验的默认路径：不填 Key 也能完成诊断、音标、小课、练习、复习与示例随手学。
-6. 若公开演示，建议使用限额临时 Key 或后端代理，不要把正式 Key 写进前端或仓库。
+线上地址：`https://caipang038.github.io/baizhi-english/`
+
+项目只使用 GitHub Pages 部署：构建产物发布在 `gh-pages` 分支，`vite.config.js` 的 `base` 固定为 `/baizhi-english/`，路由使用 `import.meta.env.BASE_URL`。GitHub Pages 自带 HTTPS，满足麦克风与摄像头的安全上下文要求。
+
+更新线上版本的步骤：
+
+1. `npm run build`。
+2. 新建临时目录 `_publish`，复制 `dist/` 全部内容；把 `index.html` 再复制一份为 `404.html`（深链兜底），并放一个空的 `.nojekyll`。
+3. 在该目录提交并推送到 `gh-pages` 分支：
+
+```bash
+git -C _publish init -b gh-pages
+git -C _publish add -A
+git -C _publish commit -m "deploy: 发布 dist 到 gh-pages"
+git -C _publish remote add origin https://github.com/caipang038/baizhi-english.git
+git -C _publish push -f origin gh-pages
+```
+
+4. 仓库 Settings → Pages：Source 选 `Deploy from a branch`，分支 `gh-pages`，目录 `/ (root)`。
+5. 首次生效约 1 分钟。深链（如 `/phonetics`）的 HTTP 状态是 404，但会由 `404.html` 正常渲染页面，不影响使用。
+
+注意事项：
+
+- `base` 已绑定 `/baizhi-english/`，若改用自定义域名或其他路径，需要同步修改 `base` 并重新构建。
+- 大模型接口需允许浏览器跨域（CORS），或由你自己的后端代理转发并做限流。
+- 不填 Key 也能完成诊断、音标、小课、练习、复习与示例随手学，评委可直接体验。
+- 公开演示建议使用限额临时 Key，不要把正式 Key 写进前端或仓库。
 
 ## 已知限制
 
