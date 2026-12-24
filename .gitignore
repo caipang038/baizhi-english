@@ -5,6 +5,7 @@ dist/
 .DS_Store
 _backup/
 _publish/
+_shots/
 白纸英语-今日学习报告-*.png
 
 .trae-html-share-packages/
