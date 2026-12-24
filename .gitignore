@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.vite/
+*.local
+.DS_Store
+_backup/
+白纸英语-今日学习报告-*.png
+
+.trae-html-share-packages/
