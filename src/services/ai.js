@@ -15,6 +15,7 @@ export async function requestChat(messages, options = {}) {
   }
   const controller = new AbortController()
   const timeout = setTimeout(() => controller.abort(), options.timeoutMs ?? 45000)
+  const isDeepSeek = /deepseek/i.test(settings.model) || /deepseek/i.test(baseURL)
   let response
   try {
     response = await fetch(`${baseURL}/chat/completions`, {
@@ -29,6 +30,7 @@ export async function requestChat(messages, options = {}) {
         messages,
         temperature: options.temperature ?? 0.7,
         ...(options.maxTokens ? { max_tokens: options.maxTokens } : {}),
+        ...(isDeepSeek ? { thinking: { type: 'disabled' } } : {}),
       }),
     })
   } catch (error) {
@@ -48,16 +50,22 @@ export async function requestChat(messages, options = {}) {
     throw new Error(detail || `连接失败（HTTP ${response.status}）`)
   }
   const data = await response.json()
+  if (data.error) throw new Error(data.error.message || '接口返回错误。')
   const content = data.choices?.[0]?.message?.content
-  if (!content) throw new Error('模型没有返回有效内容，请检查接口格式。')
+  if (!content) {
+    const finishReason = data.choices?.[0]?.finish_reason || 'unknown'
+    if (options.allowEmpty && data.choices?.length) return ''
+    throw new Error(`模型没有返回有效内容（finish_reason: ${finishReason}），请增大输出长度或关闭思考模式。`)
+  }
   return content
 }
 
 export async function testConnection() {
-  return requestChat([
+  await requestChat([
     { role: 'system', content: 'You are a connection tester. Reply only OK.' },
     { role: 'user', content: 'Test connection.' },
-  ], { maxTokens: 10, temperature: 0 })
+  ], { maxTokens: 32, temperature: 0, allowEmpty: true })
+  return true
 }
 
 export async function generateAIQuestion(word, type) {
